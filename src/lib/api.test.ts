@@ -1,9 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { getTransactions, getMetrics } from "./api";
 import { mockTransactions } from "@/data/mock";
-import { getDefaultDateRange } from "./date";
 
-const filters = { dateRange: getDefaultDateRange() };
+const filters = {
+  dateRange: {
+    from: new Date(2026, 2, 1),
+    to: new Date(2026, 4, 30),
+  },
+};
 
 describe("getTransactions", () => {
   it("returns all mock transactions", async () => {

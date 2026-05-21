@@ -3,6 +3,11 @@ export type DateRange = {
   to: Date;
 };
 
+export type PartialDateRange = {
+  from?: Date;
+  to?: Date;
+};
+
 export type MetricSummary = {
   label: string;
   value: number;

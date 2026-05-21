@@ -1,11 +1,10 @@
 import {
-  format,
-  subDays,
-  isAfter,
-  isBefore,
-  differenceInMonths,
-  startOfDay,
+  addMonths,
   endOfDay,
+  format,
+  isAfter,
+  startOfDay,
+  subDays,
 } from "date-fns";
 import type { DateRange } from "@/types";
 
@@ -29,11 +28,11 @@ export function getDefaultDateRange(): DateRange {
 }
 
 export function isValidDateRange(range: DateRange): boolean {
-  return isAfter(range.to, range.from);
+  return !isAfter(range.from, range.to);
 }
 
 export function exceedsMaxRange(range: DateRange): boolean {
-  return differenceInMonths(range.to, range.from) > MAX_DATE_RANGE_MONTHS;
+  return isAfter(range.to, addMonths(range.from, MAX_DATE_RANGE_MONTHS));
 }
 
 export function isDateInFuture(date: Date): boolean {
