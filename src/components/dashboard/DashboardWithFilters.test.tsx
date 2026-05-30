@@ -138,6 +138,45 @@ describe("DashboardWithFilters", () => {
     expect(screen.getByText("Pagamento de fornecedor")).toBeTruthy();
   });
 
+  it("adds a new transaction through the modal", async () => {
+    vi.mocked(apiModule.getMetrics).mockResolvedValue(mockMetrics);
+    vi.mocked(apiModule.getTransactions).mockResolvedValue(mockTransactions);
+
+    render(<DashboardWithFilters />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId("transaction-1")).toBeTruthy();
+    });
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /nova transa/i }),
+    );
+
+    expect(
+      screen.getByRole("dialog", { name: /nova transa/i }),
+    ).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText(/valor/i), {
+      target: { value: "350" },
+    });
+    fireEvent.change(screen.getByLabelText(/data/i), {
+      target: { value: "2026-02-15" },
+    });
+    fireEvent.change(screen.getByLabelText(/descr/i), {
+      target: { value: "Aluguel do escritório" },
+    });
+
+    fireEvent.click(screen.getByLabelText(/categoria/i));
+    fireEvent.click(screen.getByRole("option", { name: "Projeto" }));
+    fireEvent.click(screen.getByRole("button", { name: "Saída" }));
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+
+    expect(
+      screen.queryByRole("dialog", { name: /nova transa/i }),
+    ).toBeNull();
+    expect(screen.getByText("Aluguel do escritório")).toBeTruthy();
+  });
+
   it("hides loading message when data is loaded", async () => {
     vi.mocked(apiModule.getMetrics).mockResolvedValue(mockMetrics);
     vi.mocked(apiModule.getTransactions).mockResolvedValue(mockTransactions);
