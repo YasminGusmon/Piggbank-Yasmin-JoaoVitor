@@ -1,21 +1,36 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { PlusIcon } from "lucide-react"
 import { DateRangeFilter } from "@/components/DateRangeFilter/DateRangeFilter"
 import { MetricsCard } from "@/components/dashboard/MetricsCard"
 import { TransactionsTable } from "@/components/dashboard/TransactionsTable"
+import {
+  ModalNovaTransacao,
+  type NewTransactionFormData,
+} from "@/components/modal-nova-transacao"
+import { Button } from "@/components/ui/button"
 import {
   getInitialDashboardDateRange,
   getMetrics,
   getTransactions,
 } from "@/lib/api"
+import { computeMetrics } from "@/lib/metrics"
 import type { MetricSummary, Transaction } from "@/types"
+
+function sortTransactionsByDate(transactions: Transaction[]) {
+  return [...transactions].sort(
+    (first, second) => second.date.getTime() - first.date.getTime()
+  )
+}
 
 export function DashboardWithFilters() {
   const [dateRange, setDateRange] = useState(getInitialDashboardDateRange())
   const [metrics, setMetrics] = useState<MetricSummary[]>([])
   const [transactions, setTransactions] = useState<Transaction[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [isNewTransactionModalOpen, setIsNewTransactionModalOpen] =
+    useState(false)
 
   useEffect(() => {
     let isMounted = true
@@ -43,6 +58,25 @@ export function DashboardWithFilters() {
     }
   }, [dateRange])
 
+  function handleSaveTransaction(data: NewTransactionFormData) {
+    const nextTransaction: Transaction = {
+      id: `local-${Date.now()}`,
+      description: data.description,
+      amount: data.amount,
+      type: data.type,
+      date: data.date,
+      category: data.category,
+    }
+
+    const nextTransactions = sortTransactionsByDate([
+      nextTransaction,
+      ...transactions,
+    ])
+
+    setTransactions(nextTransactions)
+    setMetrics(computeMetrics(nextTransactions))
+  }
+
   return (
     <div className="space-y-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -52,7 +86,16 @@ export function DashboardWithFilters() {
             Métricas financeiras do período
           </p>
         </div>
-        <DateRangeFilter value={dateRange} onApply={setDateRange} />
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <Button
+            type="button"
+            onClick={() => setIsNewTransactionModalOpen(true)}
+          >
+            <PlusIcon data-icon="inline-start" className="size-4" />
+            Nova Transação
+          </Button>
+          <DateRangeFilter value={dateRange} onApply={setDateRange} />
+        </div>
       </div>
 
       <div
@@ -79,6 +122,15 @@ export function DashboardWithFilters() {
           <TransactionsTable transactions={transactions} />
         )}
       </div>
+
+      {isNewTransactionModalOpen ? (
+        <ModalNovaTransacao
+          isOpen={isNewTransactionModalOpen}
+          onClose={() => setIsNewTransactionModalOpen(false)}
+          onSave={handleSaveTransaction}
+          defaultDate={dateRange.to}
+        />
+      ) : null}
     </div>
   )
 }
